@@ -126,7 +126,7 @@ RSpec.describe GildedRose do
     end
 
     describe 'sell_in behaviour' do
-      context '3 days before sell-by date, typical quality value' do
+      context '3 days before sell-by date' do
         let(:normal_item) { build_item(name: 'normal item', sell_in: 3, quality: 10) }
         let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 3, quality: 10) }
         let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 3, quality: 10) }
@@ -135,6 +135,18 @@ RSpec.describe GildedRose do
         include_examples 'decreases sell_in by 1', item: :normal_item
         include_examples 'decreases sell_in by 1', item: :aged_brie
         include_examples 'decreases sell_in by 1', item: :backstage_pass
+        include_examples 'sell_in remains at 0', item: :sulfuras
+      end
+
+      context 'sell-by is 0' do
+        let(:normal_item) { build_item(name: 'normal item', sell_in: 0, quality: 10) }
+        let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 0, quality: 10) }
+        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 0, quality: 10) }
+        let(:sulfuras) { build_item(name: 'Sulfuras, Hand of Ragnaros', sell_in: 0, quality: 80) }
+
+        include_examples 'sell_in remains at 0', item: :normal_item
+        include_examples 'sell_in remains at 0', item: :aged_brie
+        include_examples 'sell_in remains at 0', item: :backstage_pass
         include_examples 'sell_in remains at 0', item: :sulfuras
       end
     end
