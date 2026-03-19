@@ -17,6 +17,8 @@ RSpec.describe GildedRose do
   let(:sulfuras)       { build_item(name: 'Sulfuras, Hand of Ragnaros', sell_in: 0, quality: 80) }
   let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 15, quality: 10) }
 
+  # All items are defined by default as performance of these tests is not expected to be an issue; so simplicity is preferred.
+  # If performance becomes an issue, we can specify the items with an overwriting let(:items) for the target test.
   let(:items) { [normal_item, aged_brie, sulfuras, backstage_pass] }
 
   subject(:gilded_rose) { described_class.new(items) }
@@ -114,6 +116,17 @@ RSpec.describe GildedRose do
       expect(gilded_rose).to be_a(described_class)
       expect(gilded_rose.instance_variable_get(:@items)).to be_an(Array)
       expect(gilded_rose.instance_variable_get(:@items).all? { |item| item.is_a?(Item) }).to be true
+    end
+
+    context 'when no items are provided' do
+      let(:items) { [] }
+
+      it 'creates a new GildedRose instance with no items' do
+        expect(gilded_rose).to be_a(described_class)
+        expect(gilded_rose.instance_variable_get(:@items)).to be_an(Array)
+        expect(gilded_rose.instance_variable_get(:@items)).to be_empty
+        expect{gilded_rose.update_quality}.not_to raise_error
+      end
     end
   end
 
