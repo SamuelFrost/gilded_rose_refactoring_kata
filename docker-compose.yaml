@@ -1,0 +1,10 @@
+services:
+  gilded-rose-ruby:
+    build:
+      context: ./ruby
+      dockerfile: Dockerfile
+      args:
+        DEVELOPER_UID: ${DEVELOPER_UID}
+    volumes:
+      - ./ruby:/app
+    working_dir: /app
