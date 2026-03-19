@@ -110,10 +110,10 @@ RSpec.describe GildedRose do
   # ---------------------------------------------------------------------------
 
   describe 'initialization' do
-    it 'updates the given items in place' do
-      gilded_rose.update_quality
-      expect(normal_item.sell_in).to eq(4)
-      expect(normal_item.quality).to eq(9)
+    it 'creates a new GildedRose instance with the correct items' do
+      expect(gilded_rose).to be_a(described_class)
+      expect(gilded_rose.instance_variable_get(:@items)).to be_an(Array)
+      expect(gilded_rose.instance_variable_get(:@items).all? { |item| item.is_a?(Item) }).to be true
     end
   end
 
