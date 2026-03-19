@@ -144,9 +144,9 @@ RSpec.describe GildedRose do
         let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 0, quality: 10) }
         let(:sulfuras) { build_item(name: 'Sulfuras, Hand of Ragnaros', sell_in: 0, quality: 80) }
 
-        include_examples 'sell_in remains at 0', item: :normal_item
-        include_examples 'sell_in remains at 0', item: :aged_brie
-        include_examples 'sell_in remains at 0', item: :backstage_pass
+        include_examples 'decreases sell_in by 1', item: :normal_item
+        include_examples 'decreases sell_in by 1', item: :aged_brie
+        include_examples 'decreases sell_in by 1', item: :backstage_pass
         include_examples 'sell_in remains at 0', item: :sulfuras
       end
     end
