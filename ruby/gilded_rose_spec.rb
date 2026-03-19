@@ -205,15 +205,13 @@ RSpec.describe GildedRose do
         include_examples 'quality increases by 1', item: :backstage_pass
       end
 
-      # TODO: Fix implementation to handle exactly 10 days left correctly.
-      xcontext 'when 10 days or less (e.g. 10)' do
+      context 'when 10 days or less (e.g. 10)' do
         let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 10, quality: 10) }
 
         include_examples 'quality increases by 2', item: :backstage_pass
       end
 
-      # TODO: Fix implementation to handle exactly 5 days left correctly.
-      xcontext 'when 5 days or less (e.g. 5)' do
+      context 'when 5 days or less (e.g. 5)' do
         let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 10) }
 
         include_examples 'quality increases by 3', item: :backstage_pass
