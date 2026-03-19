@@ -187,67 +187,68 @@ RSpec.describe GildedRose do
           include_examples 'quality does not exceed 50', item: :aged_brie
         end
       end
-    end
 
-    describe 'Sulfuras, Hand of Ragnaros quality behaviour' do
-      include_examples 'quality remains unchanged', item: :sulfuras
-    end
-
-    # ---------------------------------------------------------------------------
-    # Requirement: Backstage passes – Quality increases as SellIn approaches;
-    # +2 when <=10 days, +3 when <=5 days; drops to 0 after concert
-    # ---------------------------------------------------------------------------
-
-    describe 'Backstage passes' do
-      context 'when more than 10 days left' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 11, quality: 10) }
-
-        include_examples 'quality increases by 1', item: :backstage_pass
+      describe 'Sulfuras, Hand of Ragnaros quality behaviour' do
+        include_examples 'quality remains unchanged', item: :sulfuras
       end
 
-      context 'when 10 days or less (e.g. 10)' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 10, quality: 10) }
+      # ---------------------------------------------------------------------------
+      # Requirement: Backstage passes – Quality increases as SellIn approaches;
+      # +2 when <=10 days, +3 when <=5 days; drops to 0 after concert
+      # ---------------------------------------------------------------------------
 
-        include_examples 'quality increases by 2', item: :backstage_pass
-      end
+      describe 'Backstage passes' do
+        context 'when more than 10 days left' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 11, quality: 10) }
 
-      context 'when 5 days or less (e.g. 5)' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 10) }
+          include_examples 'quality increases by 1', item: :backstage_pass
+        end
 
-        include_examples 'quality increases by 3', item: :backstage_pass
-      end
+        context 'when 10 days or less (e.g. 10)' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 10, quality: 10) }
 
-      context 'when 1 day left' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 1, quality: 10) }
+          include_examples 'quality increases by 2', item: :backstage_pass
+        end
 
-        include_examples 'quality increases by 3', item: :backstage_pass
-      end
+        context 'when 5 days or less (e.g. 5)' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 10) }
 
-      context 'after the concert (sell_in 0)' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 0, quality: 20) }
+          include_examples 'quality increases by 3', item: :backstage_pass
+        end
 
-        it 'drops quality to 0' do
-          gilded_rose.update_quality
-          expect(backstage_pass.quality).to eq(0)
+        context 'when 1 day left' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 1, quality: 10) }
+
+          include_examples 'quality increases by 3', item: :backstage_pass
+        end
+
+        context 'after the concert (sell_in 0)' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 0, quality: 20) }
+
+          it 'drops quality to 0' do
+            gilded_rose.update_quality
+            expect(backstage_pass.quality).to eq(0)
+          end
+        end
+
+        context 'at quality 50 with 5 days left' do
+          let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 50) }
+
+          it 'does not exceed 50' do
+            gilded_rose.update_quality
+            expect(backstage_pass.quality).to eq(50)
+          end
         end
       end
 
-      context 'at quality 50 with 5 days left' do
-        let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 50) }
+      # ---------------------------------------------------------------------------
+      # Requirement: Conjured items degrade in Quality twice as fast as normal
+      # (Conjured is a property; e.g. "Conjured Aged Brie", "Conjured Backstage...")
+      # ---------------------------------------------------------------------------
 
-        it 'does not exceed 50' do
-          gilded_rose.update_quality
-          expect(backstage_pass.quality).to eq(50)
-        end
+      xdescribe 'Conjured items' do
+
       end
-    end
-
-    # ---------------------------------------------------------------------------
-    # Requirement: Conjured items degrade in Quality twice as fast as normal
-    # (Conjured is a property; e.g. "Conjured Aged Brie", "Conjured Backstage...")
-    # ---------------------------------------------------------------------------
-
-    xdescribe 'Conjured items' do
     end
   end
 end
