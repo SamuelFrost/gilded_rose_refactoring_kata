@@ -5,6 +5,8 @@
 ### Containerized requirements (preferred)
 - Docker
 
+note: commands assume you are in the root directory of the project.
+
 ## Quick start
 
 Run the tests in the container:
@@ -31,10 +33,10 @@ DEVELOPER_UID=$(id -u) docker compose run --rm  gilded-rose-ruby bundle install
 
 ### To run the main process, run:
 ```bash
-ruby gilded_rose.rb
+ruby ruby/gilded_rose.rb
 ```
 
 ### To run the tests, run:
 ```bash
-rspec gilded_rose_spec.rb
+rspec ruby/gilded_rose_spec.rb
 ```
