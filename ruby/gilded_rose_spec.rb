@@ -56,19 +56,12 @@ RSpec.describe GildedRose do
     end
   end
 
-  shared_examples 'quality is never negative' do |item:|
-    it 'does not set quality below 0' do
-      item_under_test = send(item)
-      gilded_rose.update_quality
-      expect(item_under_test.quality).to be >= 0
-    end
-  end
 
-  shared_examples 'quality does not exceed 50' do |item:|
-    it 'does not set quality above 50' do
+  shared_examples 'quality is set to 50' do |item:|
+    it 'sets quality to 50' do
       item_under_test = send(item)
       gilded_rose.update_quality
-      expect(item_under_test.quality).to be <= 50
+      expect(item_under_test.quality).to eq(50)
     end
   end
 
@@ -200,15 +193,15 @@ RSpec.describe GildedRose do
         context 'when quality would go negative' do
           let(:normal_item) { build_item(name: 'normal item', sell_in: 1, quality: 0) }
 
-          include_examples 'quality is never negative', item: :normal_item
+          include_examples 'quality is 0', item: :normal_item
         end
 
         context 'when quality would exceed 50' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 5, quality: 50) }
           let(:backstage_pass) { build_item(name: 'Backstage passes to a TAFKAL80ETC concert', sell_in: 5, quality: 50) }
 
-          include_examples 'quality does not exceed 50', item: :aged_brie
-          include_examples 'quality does not exceed 50', item: :backstage_pass
+          include_examples 'quality is set to 50', item: :aged_brie
+          include_examples 'quality is set to 50', item: :backstage_pass
         end
 
         context 'Sulfuras' do
@@ -234,13 +227,13 @@ RSpec.describe GildedRose do
         context 'at quality 50, before sell-by' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 5, quality: 50) }
 
-          include_examples 'quality does not exceed 50', item: :aged_brie
+          include_examples 'quality is set to 50', item: :aged_brie
         end
 
         context 'at quality 50, after sell-by' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 0, quality: 50) }
 
-          include_examples 'quality does not exceed 50', item: :aged_brie
+          include_examples 'quality is set to 50', item: :aged_brie
         end
       end
 
@@ -287,7 +280,7 @@ RSpec.describe GildedRose do
         context 'at quality 50 with 5 days left' do
           let(:backstage_pass) { build_item(name: item_name, sell_in: 5, quality: 50) }
 
-          include_examples 'quality does not exceed 50', item: :backstage_pass
+          include_examples 'quality is set to 50', item: :backstage_pass
         end
       end
 
