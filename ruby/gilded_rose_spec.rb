@@ -333,3 +333,70 @@ RSpec.describe GildedRose do
     end
   end
 end
+
+RSpec.describe ItemUpdater do
+  def build_item(name:, sell_in:, quality:)
+    Item.new(name, sell_in, quality)
+  end
+
+  describe ItemUpdater::Base do
+    # Isolate Base behaviour so tests aren't affected by any particular concrete updater's implementation details.
+    subject(:base_updater) { Module.new { extend ItemUpdater::Base } }
+
+    describe '#conjured?' do
+      it 'returns true when name starts with "Conjured "' do
+        expect(base_updater.conjured?(build_item(name: 'Conjured Aged Brie', sell_in: 5, quality: 10))).to be true
+      end
+
+      it 'is case-insensitive' do
+        expect(base_updater.conjured?(build_item(name: 'CONJURED item', sell_in: 5, quality: 10))).to be true
+      end
+
+      it 'returns false when name does not start with "Conjured "' do
+        expect(base_updater.conjured?(build_item(name: 'Aged Brie', sell_in: 5, quality: 10))).to be false
+      end
+
+      it 'returns false when "Conjured" appears elsewhere in the name' do
+        expect(base_updater.conjured?(build_item(name: 'Not Conjured', sell_in: 5, quality: 10))).to be false
+      end
+    end
+
+    describe '#update_quality' do
+      it 'raises NotImplementedError' do
+        expect { base_updater.update_quality(build_item(name: 'item', sell_in: 5, quality: 10)) }
+          .to raise_error(NotImplementedError)
+      end
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # ItemUpdater implementations – verify each extends Base and implements update_quality
+  # ---------------------------------------------------------------------------
+
+  shared_examples 'an ItemUpdater implementation' do
+    it 'extends ItemUpdater::Base' do
+      expect(described_class).to be_a(ItemUpdater::Base)
+    end
+
+    it 'implements update_quality without raising an error' do
+      expect { described_class.update_quality(build_item(name: 'item', sell_in: 5, quality: 10)) }
+        .not_to raise_error
+    end
+  end
+
+  describe ItemUpdater::Standard do
+    include_examples 'an ItemUpdater implementation'
+  end
+
+  describe ItemUpdater::Legendary do
+    include_examples 'an ItemUpdater implementation'
+  end
+
+  describe ItemUpdater::AgedBrie do
+    include_examples 'an ItemUpdater implementation'
+  end
+
+  describe ItemUpdater::BackstagePass do
+    include_examples 'an ItemUpdater implementation'
+  end
+end
