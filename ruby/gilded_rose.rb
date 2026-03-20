@@ -14,7 +14,7 @@ end
 
 class GildedRoseItem < Item
   def self.conjured?(item)
-    @conjured ||= name.match?(/\AConjured\s+/i) || false
+    @conjured ||= item.name.match?(/\AConjured\s+/i) || false
   end
 
   def self.update_quality(item)
@@ -27,6 +27,7 @@ class StandardItem < GildedRoseItem
   # standard item quality decreases by 1 or 2 if past sell-by date, and doubles if conjured
   def self.update_quality(item)
     rate = item.sell_in <= 0 ? 2 : 1
+    rate *= 2 if conjured?(item)
     item.quality = [item.quality - rate, 0].max
     item.sell_in -= 1
   end
@@ -43,6 +44,7 @@ class AgedFoodItem < GildedRoseItem
 
   # aged food quality increases by 1 or 2 if past sell-by date
   def self.update_quality(item)
+    # MEMO: unclear if conjured acceleration should be applied to aged food; for now assuming no
     rate = item.sell_in <= 0 ? 2 : 1
     item.quality = [item.quality + rate, 50].min
     item.sell_in -= 1
@@ -56,6 +58,7 @@ class BackstagePassItem < GildedRoseItem
     if item.sell_in <= 0
       item.quality = 0
     else
+    # MEMO: unclear if conjured acceleration should be applied to backstage passes; for now assuming no
       rate = case item.sell_in
       when 1..5 then 3
       when 6..10 then 2
@@ -78,7 +81,7 @@ class GildedRose
 
   private
 
-  # MEMO: this is to respect the restraints on the item type class; otherwise we could simply include the item type in the item constructor
+  # MEMO: this is to respect the restraints on the item type class; otherwise this could simply include the item type in the item constructor
   def item_type_class(item)
     base_name = item.name.sub(/\AConjured\s+/i, '')
     case base_name
