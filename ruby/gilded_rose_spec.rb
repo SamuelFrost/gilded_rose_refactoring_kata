@@ -82,48 +82,12 @@ RSpec.describe GildedRose do
     end
   end
 
-  shared_examples 'quality increases by 1' do |item:|
-    it 'increases quality by 1' do
+  shared_examples 'changes quality by' do |amount:, item:|
+    it "changes quality by #{amount}" do
       item_under_test = send(item)
       current_quality = item_under_test.quality
       gilded_rose.update_quality
-      expect(item_under_test.quality).to eq(current_quality + 1)
-    end
-  end
-
-  shared_examples 'quality increases by 2' do |item:|
-    it 'increases quality by 2' do
-      item_under_test = send(item)
-      current_quality = item_under_test.quality
-      gilded_rose.update_quality
-      expect(item_under_test.quality).to eq(current_quality + 2)
-    end
-  end
-
-  shared_examples 'quality increases by 3' do |item:|
-    it 'increases quality by 3' do
-      item_under_test = send(item)
-      current_quality = item_under_test.quality
-      gilded_rose.update_quality
-      expect(item_under_test.quality).to eq(current_quality + 3)
-    end
-  end
-
-  shared_examples 'quality decreases by 2' do |item:|
-    it 'decreases quality by 2' do
-      item_under_test = send(item)
-      current_quality = item_under_test.quality
-      gilded_rose.update_quality
-      expect(item_under_test.quality).to eq(current_quality - 2)
-    end
-  end
-
-  shared_examples 'quality decreases by 4' do |item:|
-    it 'decreases quality by 4' do
-      item_under_test = send(item)
-      current_quality = item_under_test.quality
-      gilded_rose.update_quality
-      expect(item_under_test.quality).to eq(current_quality - 4)
+      expect(item_under_test.quality).to eq(current_quality + amount)
     end
   end
   # ---------------------------------------------------------------------------
@@ -215,13 +179,13 @@ RSpec.describe GildedRose do
         context 'before sell-by' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 5, quality: 10) }
 
-          include_examples 'quality increases by 1', item: :aged_brie
+          include_examples 'changes quality by', amount: 1, item: :aged_brie
         end
 
         context 'after sell-by' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 0, quality: 10) }
 
-          include_examples 'quality increases by 2', item: :aged_brie
+          include_examples 'changes quality by', amount: 2, item: :aged_brie
         end
 
         context 'at quality 50, before sell-by' do
@@ -250,25 +214,25 @@ RSpec.describe GildedRose do
         context 'when more than 10 days left' do
           let(:backstage_pass) { build_item(name: item_name, sell_in: 11, quality: 10) }
 
-          include_examples 'quality increases by 1', item: :backstage_pass
+          include_examples 'changes quality by', amount: 1, item: :backstage_pass
         end
 
         context 'when 10 days or less (e.g. 10)' do
           let(:backstage_pass) { build_item(name: item_name, sell_in: 10, quality: 10) }
 
-          include_examples 'quality increases by 2', item: :backstage_pass
+          include_examples 'changes quality by', amount: 2, item: :backstage_pass
         end
 
         context 'when 5 days or less (e.g. 5)' do
           let(:backstage_pass) { build_item(name: item_name, sell_in: 5, quality: 10) }
 
-          include_examples 'quality increases by 3', item: :backstage_pass
+          include_examples 'changes quality by', amount: 3, item: :backstage_pass
         end
 
         context 'when 1 day left' do
           let(:backstage_pass) { build_item(name: item_name, sell_in: 1, quality: 10) }
 
-          include_examples 'quality increases by 3', item: :backstage_pass
+          include_examples 'changes quality by', amount: 3, item: :backstage_pass
         end
 
         context 'after the concert (sell_in 0)' do
