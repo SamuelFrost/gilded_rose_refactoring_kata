@@ -12,53 +12,58 @@ class Item
   end
 end
 
-class GildedRoseItem < Item
-  def self.conjured?(item)
-    @conjured ||= item.name.match?(/\AConjured\s+/i) || false
+class GildedRose
+  def initialize(items)
+    @items = items
   end
 
-  def self.update_quality(item)
-    raise NotImplementedError, "Subclasses must implement this method"
+  def update_quality
+    @items.each { |item| updater_for(item).update_quality(item) }
+  end
+
+  private
+
+  # MEMO: this is to respect the restraints on the item class; otherwise this could simply include the updater in the item constructor
+  def updater_for(item)
+    base_name = item.name.sub(/\AConjured\s+/i, '')
+    case base_name
+    when "Aged Brie"                               then AgedBrieUpdater
+    when "Sulfuras, Hand of Ragnaros"              then LegendaryUpdater
+    when /\ABackstage passes/i                     then BackstagePassUpdater
+    else                                                StandardUpdater
+    end
   end
 end
 
-class StandardItem < GildedRoseItem
-
-  # standard item quality decreases by 1 or 2 if past sell-by date, and doubles if conjured
+module StandardUpdater
   def self.update_quality(item)
     rate = item.sell_in <= 0 ? 2 : 1
-    rate *= 2 if conjured?(item)
+    rate *= 2 if item.name.match?(/\AConjured\s+/i)
     item.quality = [item.quality - rate, 0].max
     item.sell_in -= 1
   end
 end
 
-class LegendaryItem < GildedRoseItem
-
-  # legendary item: quality and sell_in never change
+module LegendaryUpdater
   def self.update_quality(_item)
   end
 end
 
-class AgedFoodItem < GildedRoseItem
-
-  # aged food quality increases by 1 or 2 if past sell-by date
+module AgedBrieUpdater
+  # MEMO: unclear if conjured acceleration should be applied to aged food; for now assuming no
   def self.update_quality(item)
-    # MEMO: unclear if conjured acceleration should be applied to aged food; for now assuming no
     rate = item.sell_in <= 0 ? 2 : 1
     item.quality = [item.quality + rate, 50].min
     item.sell_in -= 1
   end
 end
 
-class BackstagePassItem < GildedRoseItem
-
-  # backstage pass quality increases by 1, 2, or 3 if within 10, 5, or 1 days of the concert
+module BackstagePassUpdater
+  # MEMO: unclear if conjured acceleration should be applied to backstage passes; for now assuming no
   def self.update_quality(item)
     if item.sell_in <= 0
       item.quality = 0
     else
-    # MEMO: unclear if conjured acceleration should be applied to backstage passes; for now assuming no
       rate = case item.sell_in
       when 1..5 then 3
       when 6..10 then 2
@@ -67,28 +72,5 @@ class BackstagePassItem < GildedRoseItem
       item.quality = [item.quality + rate, 50].min
     end
     item.sell_in -= 1
-  end
-end
-
-class GildedRose
-  def initialize(items)
-    @items = items
-  end
-
-  def update_quality
-    @items.each { |item| item_type_class(item).update_quality(item) }
-  end
-
-  private
-
-  # MEMO: this is to respect the restraints on the item type class; otherwise this could simply include the item type in the item constructor
-  def item_type_class(item)
-    base_name = item.name.sub(/\AConjured\s+/i, '')
-    case base_name
-    when "Aged Brie"                               then AgedFoodItem
-    when "Sulfuras, Hand of Ragnaros"              then LegendaryItem
-    when /\ABackstage passes/i                     then BackstagePassItem
-    else                                                StandardItem
-    end
   end
 end
