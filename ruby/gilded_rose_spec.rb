@@ -180,6 +180,20 @@ RSpec.describe GildedRose do
         end
       end
 
+      describe 'Standard item quality behaviour' do
+        context 'before sell-by' do
+          let(:normal_item) { build_item(name: 'normal item', sell_in: 5, quality: 10) }
+
+          include_examples 'changes quality by', amount: -1, item: :normal_item
+        end
+
+        context 'after sell-by' do
+          let(:normal_item) { build_item(name: 'normal item', sell_in: 0, quality: 10) }
+
+          include_examples 'changes quality by', amount: -2, item: :normal_item
+        end
+      end
+
       describe 'Aged Brie quality behaviour' do
         context 'before sell-by' do
           let(:aged_brie) { build_item(name: 'Aged Brie', sell_in: 5, quality: 10) }
