@@ -319,6 +319,30 @@ RSpec.describe GildedRose do
           include_examples 'quality increases by 1', item: :aged_brie
         end
 
+        context 'conjured aged brie with dash separator' do
+          let(:aged_brie) { build_item(name: 'Conjured-Aged Brie', sell_in: 5, quality: 10) }
+
+          include_examples 'quality increases by 1', item: :aged_brie
+        end
+
+        context 'conjured aged brie with underscore separator' do
+          let(:aged_brie) { build_item(name: 'Conjured_Aged Brie', sell_in: 5, quality: 10) }
+
+          include_examples 'quality increases by 1', item: :aged_brie
+        end
+
+        context 'conjured aged brie with mixed separators' do
+          let(:aged_brie) { build_item(name: 'Conjured - Aged Brie', sell_in: 5, quality: 10) }
+
+          include_examples 'quality increases by 1', item: :aged_brie
+        end
+
+        context 'conjured aged brie with no separator' do
+          let(:aged_brie) { build_item(name: 'ConjuredAged Brie', sell_in: 5, quality: 10) }
+
+          include_examples 'quality increases by 1', item: :aged_brie
+        end
+
         context 'conjured sulfuras' do
           let(:sulfuras) { build_item(name: 'Conjured Sulfuras, Hand of Ragnaros', sell_in: 0, quality: 80) }
 
@@ -352,12 +376,28 @@ RSpec.describe ItemUpdater do
         expect(base_updater.conjured?(build_item(name: 'CONJURED item', sell_in: 5, quality: 10))).to be true
       end
 
+      it 'returns true with a dash separator' do
+        expect(base_updater.conjured?(build_item(name: 'Conjured-Aged Brie', sell_in: 5, quality: 10))).to be true
+      end
+
+      it 'returns true with an underscore separator' do
+        expect(base_updater.conjured?(build_item(name: 'Conjured_Aged Brie', sell_in: 5, quality: 10))).to be true
+      end
+
+      it 'returns true with mixed separators' do
+        expect(base_updater.conjured?(build_item(name: 'Conjured - Aged Brie', sell_in: 5, quality: 10))).to be true
+      end
+
       it 'returns false when name does not start with "Conjured "' do
         expect(base_updater.conjured?(build_item(name: 'Aged Brie', sell_in: 5, quality: 10))).to be false
       end
 
       it 'returns false when "Conjured" appears elsewhere in the name' do
         expect(base_updater.conjured?(build_item(name: 'Not Conjured', sell_in: 5, quality: 10))).to be false
+      end
+
+      it 'returns true when there is no separator after "Conjured"' do
+        expect(base_updater.conjured?(build_item(name: 'ConjuredAged Brie', sell_in: 5, quality: 10))).to be true
       end
     end
 

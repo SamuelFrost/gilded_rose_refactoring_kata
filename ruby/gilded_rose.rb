@@ -25,7 +25,7 @@ class GildedRose
 
   # MEMO: this is to respect the restraints on the item class; otherwise this could simply include the updater in the item constructor
   def updater_for(item)
-    base_name = item.name.sub(/\AConjured\s+/i, '')
+    base_name = item.name.sub(/\AConjured[\s_-]*/i, '')
     case base_name
     when "Aged Brie"                               then ItemUpdater::AgedBrie
     when "Sulfuras, Hand of Ragnaros"              then ItemUpdater::Legendary
@@ -38,7 +38,7 @@ end
 module ItemUpdater
   module Base
     def conjured?(item)
-      item.name.match?(/\AConjured\s+/i)
+      item.name.match?(/\AConjured[\s_-]*/i)
     end
 
     def update_quality(_item)
